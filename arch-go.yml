@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: The terraform-provider-pasejo Authors
+# SPDX-License-Identifier: 0BSD
+# Architecture rules enforced by arch-go (https://github.com/arch-go/arch-go).
+threshold:
+  compliance: 100
+  coverage: 0
+dependenciesRules:
+  # The pasejo package only runs `pasejo secret resolve`: standard library
+  # only, so it knows nothing of OpenTofu and is testable without it.
+  - package: "**.internal.pasejo"
+    shouldNotDependsOn:
+      internal:
+        - "**.internal.**"
+      external:
+        - "**"

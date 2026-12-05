@@ -1,0 +1,43 @@
+#!/usr/bin/env sh
+# SPDX-FileCopyrightText: The terraform-provider-pasejo Authors
+# SPDX-License-Identifier: 0BSD
+
+# Usage: dev/docs
+# Regenerates docs/ from the provider's schema, the templates and the
+# examples. OpenTofu reads the schema from a fresh build of the provider, so
+# tfplugindocs never downloads Terraform.
+
+set -eu
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+cd "$root"
+go build -o "$work/plugins/terraform-provider-pasejo" .
+
+cat > "$work/tofurc" << HCL
+provider_installation {
+  dev_overrides {
+    "registry.opentofu.org/metio/pasejo" = "$work/plugins"
+  }
+  direct {}
+}
+HCL
+
+mkdir "$work/module"
+cat > "$work/module/main.tf" << HCL
+terraform {
+  required_providers {
+    pasejo = {
+      source = "metio/pasejo"
+    }
+  }
+}
+HCL
+
+# tfplugindocs finds a schema under the bare provider name or under
+# registry.terraform.io/hashicorp/<name>, so the OpenTofu address is renamed.
+TF_CLI_CONFIG_FILE="$work/tofurc" tofu -chdir="$work/module" providers schema -json |
+    jq '.provider_schemas |= with_entries(.key |= sub("^.*/"; ""))' > "$work/schema.json"
+go tool tfplugindocs generate --provider-name pasejo --providers-schema "$work/schema.json"

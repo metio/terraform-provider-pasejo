@@ -1,0 +1,28 @@
+---
+page_title: "pasejo Provider"
+description: |-
+  Reads secrets from pasejo stores.
+---
+
+# pasejo Provider
+
+The pasejo provider reads values from secrets in [pasejo](https://pasejo.org/) stores. It runs `pasejo secret resolve` on the machine that runs OpenTofu, so the stores, identities and hooks of that machine's pasejo configuration apply, and every read takes the store's lock and runs its pull hooks like any other pasejo command.
+
+It offers one object in two forms:
+
+- The ephemeral resource [`pasejo_secret`](ephemeral-resources/secret.md) reads a value that never reaches the state or the plan. Use it wherever the value goes to a provider block, a write-only attribute, a provisioner or another ephemeral context. Ephemeral resources need OpenTofu 1.11 or later.
+- The data source [`pasejo_secret`](data-sources/secret.md) reads a value that is **stored in the state in plain text**. Use it only where the consuming argument cannot take an ephemeral value and storing the secret in the state is acceptable.
+
+## Example Usage
+
+{{ tffile "examples/provider/provider.tf" }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Requirements
+
+The provider needs a `pasejo` executable that has the `secret resolve` command, and a pasejo configuration that names the stores and identities to read with.
+
+## Identities that prompt
+
+`pasejo secret resolve` asks for a passphrase or a PIN on the terminal. OpenTofu starts the provider as a child process and talks to it over gRPC, so such a prompt is not expected to reach you. Use an identity file without a passphrase for now. Passphrase-protected identity files and plugin identities that ask for a PIN or a touch, such as YubiKeys, are not supported yet; they need pasejo to ask through pinentry instead of the terminal.

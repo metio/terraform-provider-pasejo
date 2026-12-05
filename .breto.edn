@@ -1,0 +1,17 @@
+;; SPDX-FileCopyrightText: The terraform-provider-pasejo Authors
+;; SPDX-License-Identifier: 0BSD
+
+;; pasejo and age are pinned: an unpinned package keeps whatever version a
+;; restored CI cache holds, and the acceptance test needs pasejo's
+;; `secret resolve` with post-quantum recipients and age-keygen's -pq.
+{:packages ["@go" "@tofu" "@lint" "pasejo@2026.12.4" "age@1.3.2"]
+ :commands
+ {"docs" {:run ["dev/docs"]
+          :description "Regenerate docs/ from the schema, templates/ and examples/"}
+  "acceptance" {:run "TF_ACC=1 go test -count=1 -v ./acceptance"
+                :description "Run OpenTofu with the provider against a throwaway pasejo store"}
+  "ci-tofu-fmt" {:run ["tofu" "fmt" "-check" "-recursive" "examples"]}
+  "ci-shell" {:run ["shellcheck" "dev/docs"]}
+  "ci-lint" {:depends ["ci-typos" "ci-yaml" "ci-actionlint" "ci-zizmor" "ci-markdown" "ci-renovate"
+                       "ci-tofu-fmt" "ci-shell"]
+             :description "Every lint the Lint job runs"}}}
