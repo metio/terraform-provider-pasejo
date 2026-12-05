@@ -2,3 +2,9 @@ version = 1
 SPDX-PackageName = "terraform-provider-pasejo"
 SPDX-PackageSupplier = "Sebastian Hoß <seb@hoß.de>"
 SPDX-PackageDownloadLocation = "https://github.com/metio/terraform-provider-pasejo"
+
+[[annotations]]
+path = ["docs/**", "examples/**", "templates/**", "go.sum", "terraform-registry-manifest.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "The terraform-provider-pasejo Authors"
+SPDX-License-Identifier = "0BSD"

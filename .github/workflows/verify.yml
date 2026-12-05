@@ -1,0 +1,69 @@
+# SPDX-FileCopyrightText: The terraform-provider-pasejo Authors
+# SPDX-License-Identifier: 0BSD
+
+# `Verify` is the one required check and passes only when every other job
+# succeeded or was skipped.
+
+name: Verify
+on:
+  merge_group:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  go:
+    name: Golang
+    uses: metio/ci/.github/workflows/golang.yml@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+  lint:
+    name: Lint
+    uses: metio/ci/.github/workflows/lint.yml@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: metio/ci/breto@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+        with:
+          registries: github:metio/toolchains
+      - run: breto run docs
+      - name: Fail on stale documentation
+        run: |
+          drift=$(git status --porcelain -- docs)
+          if [ -n "$drift" ]; then
+            echo "::error::The documentation is stale. Run 'breto run docs' and commit the result."
+            echo "$drift"
+            git --no-pager diff -- docs
+            exit 1
+          fi
+  acceptance:
+    # OpenTofu against the provider and the pasejo release that .breto.edn
+    # pins, with a store encrypted to a post-quantum key made for the run.
+    name: Acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: metio/ci/breto@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+        with:
+          registries: github:metio/toolchains
+      - run: breto run acceptance
+  verify:
+    name: Verify
+    needs: [go, lint, docs, acceptance]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify every job succeeded or skipped
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          bad=$(echo "$NEEDS" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | "\(.key)=\(.value.result)"')
+          [ -z "$bad" ] || { echo "::error::$bad"; exit 1; }
