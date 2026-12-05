@@ -1,0 +1,4 @@
+version = 1
+SPDX-PackageName = "terraform-provider-pasejo"
+SPDX-PackageSupplier = "Sebastian Hoß <seb@hoß.de>"
+SPDX-PackageDownloadLocation = "https://github.com/metio/terraform-provider-pasejo"
