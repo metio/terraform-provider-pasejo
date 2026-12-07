@@ -35,12 +35,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: gate
-        uses: metio/ci/needs-release@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+        uses: metio/ci/needs-release@4606236fd6c0f96ed935768cdac76498c02f8c4e # 2026.12.7081219
         with:
           paths: go.mod go.sum main.go internal terraform-registry-manifest.json
       - id: version
         if: steps.gate.outputs.needed == 'true'
-        uses: metio/ci/calver@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+        uses: metio/ci/calver@4606236fd6c0f96ed935768cdac76498c02f8c4e # 2026.12.7081219
   build:
     name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
     needs: prepare
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: metio/ci/breto@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+      - uses: metio/ci/breto@4606236fd6c0f96ed935768cdac76498c02f8c4e # 2026.12.7081219
         with:
           registries: github:metio/toolchains
       - name: Build and archive
@@ -136,11 +136,11 @@ jobs:
           cp terraform-registry-manifest.json "dist/$MANIFEST"
           cd dist
           sha256sum -- *.zip "$MANIFEST" > "$SUMS"
-      - uses: metio/ci/cosign-sign-blob@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+      - uses: metio/ci/cosign-sign-blob@4606236fd6c0f96ed935768cdac76498c02f8c4e # 2026.12.7081219
         with:
           file: dist/terraform-provider-pasejo_${{ needs.prepare.outputs.version }}_SHA256SUMS
       - id: notes
-        uses: metio/ci/release-notes@033d76741f56737a4b8d2708552bafbbadab65af # 2026.12.4230305
+        uses: metio/ci/release-notes@4606236fd6c0f96ed935768cdac76498c02f8c4e # 2026.12.7081219
         with:
           version: ${{ needs.prepare.outputs.version }}
           previous: ${{ needs.prepare.outputs.previous }}
